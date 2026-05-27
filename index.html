@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robolimpiadi 2026 — Dashboard Operativa</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9882A;
+  --gold-light: #F5D78E;
+  --gold-pale: #FBF0D6;
+  --teal: #0F6E56;
+  --teal-light: #E1F5EE;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --amber: #854F0B;
+  --amber-light: #FAEEDA;
+  --violet: #3C3489;
+  --violet-light: #EEEDFE;
+  --coral: #993C1D;
+  --coral-light: #FAECE7;
+  --ink: #1a1612;
+  --muted: #6b6256;
+  --pale: #f7f4ee;
+  --white: #ffffff;
+  --border: rgba(0,0,0,0.1);
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--pale);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--ink);
+  color: var(--white);
+  padding: 3rem 2rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent, transparent 40px,
+    rgba(201,136,42,.04) 40px, rgba(201,136,42,.04) 41px
+  );
+}
+.hero-inner { max-width: 900px; margin: 0 auto; position: relative; }
+.hero-kicker {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--gold-light); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-kicker::before {
+  content: ''; width: 24px; height: 1px;
+  background: var(--gold);
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800; line-height: 1.05;
+  letter-spacing: -.02em;
+}
+.hero h1 span { color: var(--gold-light); }
+.hero-sub {
+  margin-top: .75rem;
+  font-size: 15px; color: rgba(255,255,255,.6);
+  font-weight: 300;
+}
+.hero-meta {
+  display: flex; flex-wrap: wrap; gap: 20px;
+  margin-top: 2rem;
+}
+.hero-stat {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.hero-stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px; font-weight: 700;
+  color: var(--gold-light); line-height: 1;
+}
+.hero-stat-label { font-size: 12px; color: rgba(255,255,255,.5); }
+.hero-divider {
+  width: 1px; background: rgba(255,255,255,.12);
+  align-self: stretch;
+}
+.motto {
+  margin-top: 1.5rem;
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(201,136,42,.15);
+  border: 1px solid rgba(201,136,42,.3);
+  border-radius: 6px; padding: 8px 14px;
+  font-size: 13px; color: var(--gold-light);
+  font-style: italic;
+}
+
+/* ── NAV TABS ── */
+.nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-inner {
+  max-width: 900px; margin: 0 auto;
+  display: flex; overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav-btn {
+  flex-shrink: 0;
+  padding: 14px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500;
+  color: var(--muted); background: none;
+  border: none; border-bottom: 2px solid transparent;
+  cursor: pointer; transition: all .2s;
+  white-space: nowrap;
+}
+.nav-btn:hover { color: var(--ink); }
+.nav-btn.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 600; }
+
+/* ── CONTENT ── */
+.content { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── SECTION HEADING ── */
+.sec-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border);
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+}
+.card + .card { margin-top: 10px; }
+
+/* ── CALENDARIO ── */
+.week-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); margin: 1.5rem 0 .6rem;
+}
+.week-grid {
+  display: grid; gap: 6px;
+}
+.week-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.week-grid-5 { grid-template-columns: repeat(5, 1fr); }
+.day-box {
+  border-radius: var(--radius);
+  padding: 10px 8px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  text-align: center;
+}
+.day-box:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+.day-box:active { transform: translateY(0); }
+.day-date { font-size: 9px; font-weight: 600; letter-spacing: .04em; opacity: .75; margin-bottom: 3px; }
+.day-gnum { font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700; opacity: .6; margin-bottom: 3px; }
+.day-name { font-size: 10px; font-weight: 500; line-height: 1.3; }
+.day-off {
+  border-radius: var(--radius);
+  padding: 10px 8px;
+  background: rgba(0,0,0,.03);
+  text-align: center;
+  font-size: 10px; color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.day-prep  { background: #E1F5EE; color: #085041; }
+.day-aper  { background: #C9882A; color: #fff; }
+.day-vel   { background: #E6F1FB; color: #0C447C; }
+.day-ost   { background: #B5D4F4; color: #042C53; }
+.day-cor   { background: #EEEDFE; color: #3C3489; }
+.day-spi   { background: #FAEEDA; color: #633806; }
+.day-fin   { background: #1a1612; color: var(--gold-light); }
+
+.day-detail-box {
+  display: none;
+  margin-top: 1rem;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  animation: fadeIn .2s ease;
+}
+.day-detail-box.open { display: block; }
+.day-detail-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700;
+  margin-bottom: .75rem;
+}
+.del-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; line-height: 1.5;
+}
+.del-row:last-child { border-bottom: none; }
+.del-badge {
+  flex-shrink: 0; min-width: 60px;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 10px; font-weight: 600;
+  text-align: center;
+}
+
+/* ── DELEGAZIONI ── */
+.del-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.del-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.del-header {
+  padding: 1.25rem 1.5rem 1rem;
+}
+.del-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 800;
+  line-height: 1;
+}
+.del-classes { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.del-n { font-size: 28px; font-weight: 300; color: var(--muted); float: right; margin-top: -4px; }
+.del-body { padding: .75rem 1.5rem 1.25rem; border-top: 1px solid var(--border); }
+.del-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: .75rem; margin-bottom: .35rem; }
+.pill {
+  display: inline-block;
+  font-size: 11px; font-weight: 500;
+  padding: 3px 9px; border-radius: 20px; margin: 2px;
+}
+.progress-note {
+  margin-top: 1.25rem;
+  padding: 12px 14px;
+  background: var(--gold-pale);
+  border-radius: var(--radius);
+  font-size: 13px; line-height: 1.5;
+  border-left: 3px solid var(--gold);
+}
+
+/* ── ORARIO GIORNALIERO ── */
+.orario-grid {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 2px;
+}
+.orario-row {
+  display: contents;
+}
+.orario-time {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 600;
+  color: var(--muted);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+}
+.orario-content {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 13px; line-height: 1.4;
+}
+.orario-content strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.orario-content span { color: var(--muted); font-size: 12px; }
+
+/* ── CHECKLIST ── */
+.progress-bar-wrap {
+  background: rgba(0,0,0,.06); border-radius: 6px;
+  height: 6px; overflow: hidden; margin-bottom: .5rem;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 6px;
+  background: var(--teal);
+  transition: width .3s;
+}
+.progress-label {
+  font-size: 13px; color: var(--muted);
+  display: flex; justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.check-group { margin-bottom: 1.25rem; }
+.check-group-title {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: .5rem;
+}
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.check-item:last-child { border-bottom: none; }
+.check-item input[type=checkbox] {
+  width: 17px; height: 17px;
+  accent-color: var(--teal);
+  flex-shrink: 0; margin-top: 1px; cursor: pointer;
+}
+.check-item label { font-size: 13.5px; cursor: pointer; line-height: 1.4; }
+.check-tag { font-size: 11px; color: var(--muted); }
+.check-item.done label { text-decoration: line-through; color: var(--muted); }
+
+/* ── DISPOSITIVI ── */
+.device-section { margin-bottom: 1.5rem; }
+.device-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  margin-bottom: .75rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.step-list { list-style: none; }
+.step-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; line-height: 1.4;
+}
+.step-item:last-child { border-bottom: none; }
+.step-num {
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.warn-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #FAEEDA;
+  border-radius: var(--radius);
+  font-size: 12px; color: var(--amber); line-height: 1.5;
+  border-left: 3px solid var(--gold);
+}
+
+/* ── RUOLI ── */
+.roles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.role-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .875rem 1rem;
+}
+.role-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.role-input {
+  font-size: 13px; color: var(--blue);
+  font-weight: 400; font-style: italic;
+}
+.role-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.rule-box {
+  margin-top: 1.25rem;
+  padding: 14px 16px;
+  background: var(--ink);
+  color: var(--gold-light);
+  border-radius: var(--radius-lg);
+  font-size: 13px; line-height: 1.6;
+}
+
+/* ── COUNTDOWN ── */
+.timeline { padding-left: 4px; }
+.tl-row { display: flex; gap: 14px; margin-bottom: 10px; align-items: flex-start; }
+.tl-left { min-width: 90px; }
+.tl-date { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; line-height: 1.2; }
+.tl-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 3px;
+}
+.tl-body { font-size: 13px; line-height: 1.5; }
+
+/* ── LEGEND ── */
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1rem; }
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--ink); color: rgba(255,255,255,.4);
+  text-align: center; padding: 1.5rem;
+  font-size: 12px;
+}
+.footer strong { color: var(--gold-light); }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) {
+  .week-grid-5 { grid-template-columns: repeat(3, 1fr); }
+  .roles-grid { grid-template-columns: 1fr; }
+  .del-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-kicker">IC III «De Amicis» · Lissone · Dashboard operativa</div>
+    <h1>ROBOLI<span>MPIADI</span><br>2026</h1>
+    <p class="hero-sub">Giochi olimpici di robotica STEAM · Scuola Primaria · A.S. 2025/2026</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><div class="hero-stat-val">3</div><div class="hero-stat-label">delegazioni giugno</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="hero-stat-val">64</div><div class="hero-stat-label">alunni iscritti</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="hero-stat-val">60 h</div><div class="hero-stat-label">per gruppo</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="hero-stat-val">11–26/6</div><div class="hero-stat-label">8:20 → 13:20</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="hero-stat-val">+sett.</div><div class="hero-stat-label">Giochi del Ritorno</div></div>
+    </div>
+    <div class="motto">«Citius, Altius, Fortius – Communiter»</div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="switchPanel('calendario',this)">📅 Calendario</button>
+    <button class="nav-btn" onclick="switchPanel('orario',this)">🕐 Orario</button>
+    <button class="nav-btn" onclick="switchPanel('delegazioni',this)">🏛️ Delegazioni</button>
+    <button class="nav-btn" onclick="switchPanel('checklist',this)">✅ Checklist</button>
+    <button class="nav-btn" onclick="switchPanel('dispositivi',this)">📱 Dispositivi</button>
+    <button class="nav-btn" onclick="switchPanel('ruoli',this)">👥 Ruoli</button>
+    <button class="nav-btn" onclick="switchPanel('countdown',this)">⏳ Countdown</button>
+  </div>
+</nav>
+
+<!-- CONTENT -->
+<main class="content">
+
+<!-- ══════════ CALENDARIO ══════════ -->
+<section id="panel-calendario" class="panel active">
+
+  <div class="week-label">Settimana 1 · 11–12 giugno · Preparazione</div>
+  <div class="week-grid week-grid-2">
+    <div class="day-box day-prep" onclick="showDay('g1')">
+      <div class="day-date">GIO 11/6</div>
+      <div class="day-gnum">G1</div>
+      <div class="day-name">Bandiere e motto</div>
+    </div>
+    <div class="day-box day-prep" onclick="showDay('g2')">
+      <div class="day-date">VEN 12/6</div>
+      <div class="day-gnum">G2</div>
+      <div class="day-name">Mascotte e torcia</div>
+    </div>
+  </div>
+
+  <div class="week-label">Settimana 2 · 15–19 giugno · Apertura + Velocità + Ostacoli</div>
+  <div class="week-grid week-grid-5">
+    <div class="day-box day-aper" onclick="showDay('g3')">
+      <div class="day-date">LUN 15/6</div>
+      <div class="day-gnum">G3</div>
+      <div class="day-name">Cerimonia di apertura</div>
+    </div>
+    <div class="day-box day-vel" onclick="showDay('g4')">
+      <div class="day-date">MAR 16/6</div>
+      <div class="day-gnum">G4</div>
+      <div class="day-name">Velocità s.1</div>
+    </div>
+    <div class="day-box day-vel" onclick="showDay('g5')">
+      <div class="day-date">MER 17/6</div>
+      <div class="day-gnum">G5</div>
+      <div class="day-name">Velocità s.2</div>
+    </div>
+    <div class="day-box day-ost" onclick="showDay('g6')">
+      <div class="day-date">GIO 18/6</div>
+      <div class="day-gnum">G6</div>
+      <div class="day-name">Ostacoli s.1</div>
+    </div>
+    <div class="day-box day-ost" onclick="showDay('g7')">
+      <div class="day-date">VEN 19/6</div>
+      <div class="day-gnum">G7</div>
+      <div class="day-name">Ostacoli s.2</div>
+    </div>
+  </div>
+
+  <div class="week-label">Settimana 3 · 22–26 giugno · Coreografia + Spinte + Finali</div>
+  <div class="week-grid week-grid-5">
+    <div class="day-box day-cor" onclick="showDay('g8')">
+      <div class="day-date">LUN 22/6</div>
+      <div class="day-gnum">G8</div>
+      <div class="day-name">Coreografia s.1</div>
+    </div>
+    <div class="day-box day-cor" onclick="showDay('g9')">
+      <div class="day-date">MAR 23/6</div>
+      <div class="day-gnum">G9</div>
+      <div class="day-name">Coreografia s.2</div>
+    </div>
+    <div class="day-box day-spi" onclick="showDay('g10')">
+      <div class="day-date">MER 24/6</div>
+      <div class="day-gnum">G10</div>
+      <div class="day-name">Spinte e lanci s.1</div>
+    </div>
+    <div class="day-box day-spi" onclick="showDay('g11')">
+      <div class="day-date">GIO 25/6</div>
+      <div class="day-gnum">G11</div>
+      <div class="day-name">Spinte e lanci s.2</div>
+    </div>
+    <div class="day-box day-fin" onclick="showDay('g12')">
+      <div class="day-date">VEN 26/6</div>
+      <div class="day-gnum">G12</div>
+      <div class="day-name">Finali + Torcia 🔥</div>
+    </div>
+  </div>
+
+  <div id="day-detail" class="day-detail-box"></div>
+
+  <div class="legend">
+    <span class="pill day-prep" style="border-radius:20px;font-size:11px">Preparazione</span>
+    <span class="pill day-aper" style="border-radius:20px;font-size:11px;background:#C9882A;color:#fff">Cerimonia</span>
+    <span class="pill day-vel" style="border-radius:20px;font-size:11px">Velocità</span>
+    <span class="pill day-ost" style="border-radius:20px;font-size:11px">Ostacoli</span>
+    <span class="pill day-cor" style="border-radius:20px;font-size:11px">Coreografia</span>
+    <span class="pill day-spi" style="border-radius:20px;font-size:11px">Spinte e lanci</span>
+    <span class="pill day-fin" style="border-radius:20px;font-size:11px;background:#1a1612;color:var(--gold-light)">Finale</span>
+  </div>
+</section>
+
+<!-- ══════════ ORARIO ══════════ -->
+<section id="panel-orario" class="panel">
+  <p style="font-size:13px;color:var(--muted);margin-bottom:1.5rem">Struttura standard di ogni giornata. Le tre delegazioni lavorano in parallelo nelle proprie aule; cerimonie e finali in spazi condivisi.</p>
+  <div class="card">
+    <div class="orario-grid">
+      <div class="orario-row">
+        <div class="orario-time">8:20 – 8:45</div>
+        <div class="orario-content" style="background:var(--gold-pale)">
+          <strong>Ingresso e cerimonia mattutina</strong>
+          <span>Accoglienza, ritrovo attorno al tabellone, inno della delegazione, lettura disciplina del giorno.</span>
+        </div>
+      </div>
+      <div class="orario-row">
+        <div class="orario-time">8:45 – 9:00</div>
+        <div class="orario-content">
+          <strong>Briefing tecnico</strong>
+          <span>Richiamo concetti matematici/scientifici, presentazione sfida e criteri di gara.</span>
+        </div>
+      </div>
+      <div class="orario-row">
+        <div class="orario-time">9:00 – 10:30</div>
+        <div class="orario-content" style="background:#f0faf6">
+          <strong>Atelier — fase 1</strong>
+          <span>Progettazione, costruzione, prima programmazione. Lavoro per coppie/squadre con ruoli assegnati (capitano, ingegnere, programmatore, cronometrista, scriba).</span>
+        </div>
+      </div>
+      <div class="orario-row">
+        <div class="orario-time">10:30 – 10:45</div>
+        <div class="orario-content">
+          <strong>Pausa merenda</strong>
+          <span>Merenda, gioco libero, idratazione. In cortile o atrio in base al meteo.</span>
+        </div>
+      </div>
+      <div class="orario-row">
+        <div class="orario-time">10:45 – 12:15</div>
+        <div class="orario-content" style="background:#f0faf6">
+          <strong>Atelier — fase 2</strong>
+          <span>Test, debug, ottimizzazione, prove cronometrate, registrazione dati su scheda di gara.</span>
+        </div>
+      </div>
+      <div class="orario-row">
+        <div class="orario-time">12:15 – 12:45</div>
+        <div class="orario-content" style="background:var(--gold-pale)">
+          <strong>Gara e podio</strong>
+          <span>Finale della disciplina del giorno, podio con medaglie cartonate, aggiornamento tabellone.</span>
+        </div>
+      </div>
+      <div class="orario-row">
+        <div class="orario-time">12:45 – 13:20</div>
+        <div class="orario-content">
+          <strong>Pranzo a sacco e diario di bordo</strong>
+          <span>Riordino postazioni. Ultimi 5 minuti: scrittura del diario dell'atleta. Uscita ore 13:20.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="progress-note" style="margin-top:1.25rem">
+    <strong>Principio orario</strong> — Le fasi più cognitive (programmazione, calcolo, debug) cadono nelle prime due ore, quando l'attenzione è massima. La seconda parte lascia spazio alle attività dinamiche di test e gara.
+  </div>
+</section>
+
+<!-- ══════════ DELEGAZIONI ══════════ -->
+<section id="panel-delegazioni" class="panel">
+  <div class="del-grid">
+
+    <div class="del-card">
+      <div class="del-header" style="background:#E1F5EE;border-bottom:1px solid rgba(15,110,86,.15)">
+        <span class="del-n">26</span>
+        <div class="del-name" style="color:#085041">SPARTA</div>
+        <div class="del-classes" style="color:#0F6E56">1ª – 2ª primaria · 1 esperto + 1 tutor</div>
+      </div>
+      <div class="del-body">
+        <div class="del-label">Kit robotica</div>
+        <span class="pill" style="background:#E6F1FB;color:#185FA5">Blue-Bot</span>
+        <span class="pill" style="background:#E6F1FB;color:#185FA5">LEGO BricQ Motion Essential</span>
+        <div class="del-label">Programmazione</div>
+        <span class="pill" style="background:#E1F5EE;color:#085041">Tasti fisici sul robot</span>
+        <div class="del-label">Dispositivi digitali</div>
+        <span style="font-size:13px;color:var(--muted)">Nessuno — programmazione completamente fisica</span>
+        <div class="del-label">Manuali di riferimento</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.5">BricQ: <em>Train to Win</em> (1ª–2ª)<br>Blue-Bot: manuale TTS + tappetini ufficiali</div>
+      </div>
+    </div>
+
+    <div class="del-card">
+      <div class="del-header" style="background:#E6F1FB;border-bottom:1px solid rgba(24,95,165,.15)">
+        <span class="del-n" style="color:#378ADD">23</span>
+        <div class="del-name" style="color:#0C447C">OLIMPIA</div>
+        <div class="del-classes" style="color:#185FA5">3ª primaria · 1 esperto + 1 tutor</div>
+      </div>
+      <div class="del-body">
+        <div class="del-label">Kit robotica</div>
+        <span class="pill" style="background:#E6F1FB;color:#185FA5">Blue-Bot</span>
+        <span class="pill" style="background:#E6F1FB;color:#185FA5">LEGO BricQ Motion Essential</span>
+        <div class="del-label">Programmazione</div>
+        <span class="pill" style="background:#EEEDFE;color:#534AB7">Tasti fisici → app su tablet</span>
+        <div class="del-label">Dispositivi digitali</div>
+        <span style="font-size:13px;color:var(--muted)">12 tablet d'istituto + app Blue-Bot via Bluetooth</span>
+        <div class="del-label">Manuali di riferimento</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.5">BricQ: <em>Winning with Science</em> (3ª)<br>Blue-Bot: app ufficiale TTS</div>
+      </div>
+    </div>
+
+    <div class="del-card" style="grid-column: 1 / -1">
+      <div class="del-header" style="background:#FAEEDA;border-bottom:1px solid rgba(133,79,11,.15)">
+        <span class="del-n" style="color:#BA7517">15</span>
+        <div class="del-name" style="color:#633806">ATENE</div>
+        <div class="del-classes" style="color:#854F0B">4ª – 5ª primaria · 1 esperto + 1 tutor</div>
+      </div>
+      <div class="del-body" style="display:grid;grid-template-columns:1fr 1fr;gap:0 2rem">
+        <div>
+          <div class="del-label">Kit robotica</div>
+          <span class="pill" style="background:#FAEEDA;color:#854F0B">LEGO Spike Essential</span>
+          <span class="pill" style="background:#FAEEDA;color:#854F0B">Codey Rocky</span>
+          <div class="del-label">Programmazione</div>
+          <span class="pill" style="background:#EEEDFE;color:#534AB7">SPIKE App → blocchi mBlock</span>
+        </div>
+        <div>
+          <div class="del-label">Dispositivi digitali</div>
+          <div style="font-size:13px;color:var(--muted)">12 Chromebook d'istituto<br>+ dongle Bluetooth USB-A per Codey Rocky</div>
+          <div class="del-label">Manuali di riferimento</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5">SPIKE: <em>Great Adventures, Amusement Park, Crazy Carnival Games, Quirky Creations</em><br>Codey Rocky: mBlock 5 + manuale Makeblock</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="progress-note" style="margin-top:1.25rem">
+    <strong>Progressione digitale in tre gradini —</strong>
+    Sparta usa solo tasti fisici (nessuno schermo): il rapporto istruzione–azione è diretto e immediato.
+    Olimpia aggiunge l'app su tablet: la sequenza diventa visibile, modificabile, salvabile — primo passaggio dal gesto al simbolo digitale.
+    Atene programma a blocchi su Chromebook: cicli, condizioni, variabili e sensori entrano in gioco.
+  </div>
+
+  <div style="margin-top:2rem">
+    <div class="sec-title">Matrice attività per disciplina e delegazione</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <thead>
+          <tr style="background:var(--ink);color:var(--gold-light)">
+            <th style="padding:10px 12px;text-align:left;font-family:'Syne',sans-serif;font-weight:700;border-radius:10px 0 0 0">Disciplina</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:700">Sparta (1ª–2ª)</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:700">Olimpia (3ª)</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:700;border-radius:0 10px 0 0">Atene (4ª–5ª)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:var(--blue-light)">
+            <td style="padding:10px 12px;font-weight:600;color:var(--blue)">Velocità</td>
+            <td style="padding:10px 12px">BricQ Pit Stop + Blue-Bot pista lineare. Misura cm e conta-passi.</td>
+            <td style="padding:10px 12px">BricQ Track and Field + Blue-Bot cronometrato da app. Calcolo cm/s.</td>
+            <td style="padding:10px 12px">SPIKE: auto motorizzata Daniel's Driving. Codey Rocky line follower.</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 12px;font-weight:600;color:var(--blue)">Ostacoli</td>
+            <td style="padding:10px 12px">BricQ Dog Obstacle Course + Blue-Bot percorso semplice.</td>
+            <td style="padding:10px 12px">BricQ slalom complesso + Blue-Bot (mappa, ottimizzazione da app).</td>
+            <td style="padding:10px 12px">Codey Rocky obstacle avoidance (IR) + SPIKE Cave Car (sensore colore).</td>
+          </tr>
+          <tr style="background:var(--violet-light)">
+            <td style="padding:10px 12px;font-weight:600;color:var(--violet)">Coreografia</td>
+            <td style="padding:10px 12px">BricQ Get Up and Dance + Blue-Bot 6–8 mosse con musica.</td>
+            <td style="padding:10px 12px">Coppia Blue-Bot da due tablet, simmetrie e rotazioni a 90°.</td>
+            <td style="padding:10px 12px">SPIKE Twirling Teacups + Codey Rocky light show. Break Dance.</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 12px;font-weight:600;color:var(--amber)">Spinte e lanci</td>
+            <td style="padding:10px 12px">BricQ Hockey Practice + catapulta semplice. Misura gittata cm.</td>
+            <td style="padding:10px 12px">BricQ Basketball + Spring Launcher. Statistica delle gittate.</td>
+            <td style="padding:10px 12px">SPIKE Winning Goal + braccio motorizzato + Codey Rocky sensore IR.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CHECKLIST ══════════ -->
+<section id="panel-checklist" class="panel">
+  <div class="progress-label">
+    <span>Spunta via via che completate</span>
+    <span id="ck-label" style="font-weight:600;color:var(--teal)">0 / 24</span>
+  </div>
+  <div class="progress-bar-wrap"><div id="ck-fill" class="progress-bar-fill" style="width:0%"></div></div>
+
+  <div class="check-group">
+    <div class="check-group-title">📱 Dispositivi e tecnologia</div>
+    <div class="card">
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Verificare app Blue-Bot installata e aggiornata sui 12 tablet <span class="check-tag">[Olimpia]</span></label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Testare pairing Bluetooth tablet–Blue-Bot (uno-a-uno) <span class="check-tag">[Olimpia]</span></label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Verificare che i 12 Chromebook riconoscano i dongle USB-A Bluetooth <span class="check-tag">[Atene]</span></label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Testare connessione Codey Rocky via mBlock su Chromebook <span class="check-tag">[Atene]</span></label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Caricare tutti i Blue-Bot (luce rossa = scarico) <span class="check-tag">[Sparta + Olimpia]</span></label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Caricare Codey Rocky via USB e verificare hub SPIKE <span class="check-tag">[Atene]</span></label></div>
+    </div>
+  </div>
+
+  <div class="check-group">
+    <div class="check-group-title">📦 Kit robotica e materiali</div>
+    <div class="card">
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Censire le BricQ box: n° set disponibili e integrità dei pezzi <span class="check-tag">[Sparta + Olimpia]</span></label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Censire set LEGO Spike Essential: hub, cavi, pezzi completi <span class="check-tag">[Atene]</span></label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Inventario materiali di riciclo: bottiglie, cartone, rotoli carta cucina, velina, tappi</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Procurare nastro colorato per piste a pavimento + nastro isolante nero per line follower</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Stampare schede operative per disciplina (1 per coppia × delegazione)</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Stampare Diari di bordo dell'atleta (64 copie — 1 per alunno)</label></div>
+    </div>
+  </div>
+
+  <div class="check-group">
+    <div class="check-group-title">🏛️ Spazi e allestimento</div>
+    <div class="card">
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Assegnare aula dedicata a ciascuna delegazione (Sparta, Olimpia, Atene)</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Prenotare palestra o cortile per cerimonie (G3, G12) e finali</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Verificare LIM o proiettore nello spazio cerimonie</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Individuare vetrina nell'atrio per torcia, tabellone e bandiere (G12 → settembre)</label></div>
+    </div>
+  </div>
+
+  <div class="check-group">
+    <div class="check-group-title">👥 Team e organizzazione</div>
+    <div class="card">
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Assegnare esperto + tutor a ciascuna delegazione (vedi tab Ruoli)</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Definire chi gestisce registro presenze e schede di gara</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Pianificare briefing giornaliero tutor (15 min ore 8:05, prima dell'ingresso alunni)</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Creare cartella Google Drive condivisa: materiali, foto, documentazione PN</label></div>
+    </div>
+  </div>
+
+  <div class="check-group">
+    <div class="check-group-title">✉️ Comunicazione famiglie</div>
+    <div class="card">
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Inviare promemoria date, orari e materiale occorrente (entro 10 giugno)</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Comunicare data e ora cerimonia di chiusura + rito torcia (26 giugno) alle famiglie</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Raccogliere liberatorie foto/video (se non già acquisite)</label></div>
+      <div class="check-item" onclick="tog(this)"><input type="checkbox"><label>Preparare info sui Giochi del Ritorno (settembre) per famiglie interessate</label></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ DISPOSITIVI ══════════ -->
+<section id="panel-dispositivi" class="panel">
+
+  <div class="device-section">
+    <div class="device-title" style="color:var(--blue)">
+      <span style="width:28px;height:28px;background:var(--blue-light);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px">📱</span>
+      Blue-Bot — Olimpia <span style="font-weight:400;color:var(--muted);font-size:12px;margin-left:4px">(completare entro G2, 12 giugno)</span>
+    </div>
+    <div class="card">
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-num" style="background:var(--blue-light);color:var(--blue)">1</div>
+          <div>Installare / aggiornare app <strong>Blue-Bot</strong> (TTS Group) sui 12 tablet d'istituto</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--blue-light);color:var(--blue)">2</div>
+          <div>Accendere ogni Blue-Bot (tasto posteriore) — luce blu fisso = pronto</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--blue-light);color:var(--blue)">3</div>
+          <div>Sul tablet: icona Bluetooth → cerca → seleziona "Blue-Bot [ID]" → accoppia (uno-a-uno)</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:#E1F5EE;color:var(--teal)">✓</div>
+          <div><strong>Test:</strong> programmare sequenza 3 avanti sul tablet → verificare esecuzione fisica corretta</div>
+        </li>
+      </ul>
+      <div class="warn-box">Ogni tablet si accoppia a un solo Blue-Bot. <strong>Etichettare tablet e robot con lo stesso numero.</strong> In G1: tinkering tasti fisici. Dall'inizio di G2: primo accesso all'app + tutorial Bluetooth.</div>
+    </div>
+  </div>
+
+  <div class="device-section">
+    <div class="device-title" style="color:var(--amber)">
+      <span style="width:28px;height:28px;background:var(--amber-light);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px">💻</span>
+      Codey Rocky — Atene <span style="font-weight:400;color:var(--muted);font-size:12px;margin-left:4px">(completare entro G2, 12 giugno)</span>
+    </div>
+    <div class="card">
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-num" style="background:var(--amber-light);color:var(--amber)">1</div>
+          <div>Inserire il dongle Bluetooth USB-A in ciascun Chromebook (porta laterale)</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--amber-light);color:var(--amber)">2</div>
+          <div>Aprire Chrome → <strong>mblock.cc</strong> → usa online o installa estensione</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--amber-light);color:var(--amber)">3</div>
+          <div>In mBlock: Aggiungi dispositivo → Codey Rocky → Connetti via Bluetooth</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:#E1F5EE;color:var(--teal)">✓</div>
+          <div><strong>Test:</strong> blocco "muovi avanti 50% per 1 sec" → verificare movimento fisico</div>
+        </li>
+      </ul>
+      <div class="warn-box">Se mBlock è bloccato su ChromeOS: verificare in Google Admin che <strong>mblock.cc</strong> sia in whitelist app. In G2: tutorial sensore IR + line follower prima prova guidata.</div>
+    </div>
+  </div>
+
+  <div class="device-section">
+    <div class="device-title" style="color:var(--teal)">
+      <span style="width:28px;height:28px;background:var(--teal-light);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px">🔧</span>
+      LEGO Spike Essential — Atene
+    </div>
+    <div class="card">
+      <ul class="step-list">
+        <li class="step-item">
+          <div class="step-num" style="background:var(--teal-light);color:var(--teal)">1</div>
+          <div>Verificare carica hub: LED bianco fisso = ok / lampeggiante = in carica</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:var(--teal-light);color:var(--teal)">2</div>
+          <div>Aggiornare firmware hub via LEGO Education SPIKE App se necessario</div>
+        </li>
+        <li class="step-item">
+          <div class="step-num" style="background:#E1F5EE;color:var(--teal)">✓</div>
+          <div><strong>Test:</strong> testare motori e sensore di colore su ciascun hub — previsto in G2</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="progress-note">
+    <strong>La sera prima di ogni giornata:</strong> ricaricare tutti i robot attivi. Blue-Bot con carica bassa si disconnette dall'app durante la sessione. Codey Rocky: LED matrice pallido = batteria scarsa.
+  </div>
+</section>
+
+<!-- ══════════ RUOLI ══════════ -->
+<section id="panel-ruoli" class="panel">
+  <p style="font-size:13px;color:var(--muted);margin-bottom:1.25rem">Da assegnare oggi in riunione. Ogni funzione ha una responsabilità primaria unica.</p>
+
+  <div class="sec-title">Esperti e tutor per delegazione</div>
+  <div class="roles-grid" style="margin-bottom:1.25rem">
+    <div class="role-card" style="border-left:4px solid #1D9E75">
+      <div class="role-name">Esperto Sparta <span class="role-input">— _______________</span></div>
+      <div class="role-desc">26 alunni 1ª–2ª · Blue-Bot tasti fisici + BricQ. Gestisce piste, schede di gara, podio quotidiano.</div>
+    </div>
+    <div class="role-card" style="border-left:4px solid #9FE1CB">
+      <div class="role-name">Tutor Sparta <span class="role-input">— _______________</span></div>
+      <div class="role-desc">Supporto costruzione, registro presenze, compilazione diario di bordo.</div>
+    </div>
+    <div class="role-card" style="border-left:4px solid #185FA5">
+      <div class="role-name">Esperto Olimpia <span class="role-input">— _______________</span></div>
+      <div class="role-desc">23 alunni 3ª · Blue-Bot + tablet. Guida progressione tasti → app. Gestisce pairing Bluetooth.</div>
+    </div>
+    <div class="role-card" style="border-left:4px solid #85B7EB">
+      <div class="role-name">Tutor Olimpia <span class="role-input">— _______________</span></div>
+      <div class="role-desc">Supporto tecnico tablet, registro presenze, diario di bordo.</div>
+    </div>
+    <div class="role-card" style="border-left:4px solid #BA7517">
+      <div class="role-name">Esperto Atene <span class="role-input">— _______________</span></div>
+      <div class="role-desc">15 alunni 4ª–5ª · Spike + Codey Rocky + Chromebook. mBlock, sensori, logica condizionale.</div>
+    </div>
+    <div class="role-card" style="border-left:4px solid #FAC775">
+      <div class="role-name">Tutor Atene <span class="role-input">— _______________</span></div>
+      <div class="role-desc">Supporto Chromebook + mBlock, registro presenze, diario di bordo.</div>
+    </div>
+  </div>
+
+  <div class="sec-title">Funzioni trasversali</div>
+  <div class="roles-grid">
+    <div class="role-card">
+      <div class="role-name">Referente tecnico <span class="role-input">— _______________</span></div>
+      <div class="role-desc">Conosce tutti e tre i kit. Troubleshooting durante le giornate. Ricarica robot a fine mattina.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Giudice olimpico <span class="role-input">— _______________</span></div>
+      <div class="role-desc">Gestisce tabellone medaglie, podio quotidiano, foto e video ufficiali di cerimonie.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Referente famiglie <span class="role-input">— _______________</span></div>
+      <div class="role-desc">Registro presenze, comunicazioni, gestione entrate/uscite e liberatorie.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Custode della torcia <span class="role-input">— _______________</span></div>
+      <div class="role-desc">Conserva torcia, tabellone e bandiere da giugno a settembre. Produce il video di sintesi della cerimonia.</div>
+    </div>
+  </div>
+
+  <div class="rule-box" style="margin-top:1.25rem">
+    <strong style="color:var(--gold-light)">Regola d'oro —</strong> ogni esperto/tutor conosce il kit della propria delegazione a fondo. Il referente tecnico conosce tutti e tre. Dedicare 20 minuti di questa riunione a un cross-training pratico: ciascuno tocca con mano i kit degli altri.
+  </div>
+
+  <div class="progress-note" style="margin-top:1rem">
+    <strong>Ruoli degli alunni (ruotano ogni giorno) —</strong> Capitano · Ingegnere · Programmatore · Cronometrista · Scriba
+  </div>
+</section>
+
+<!-- ══════════ COUNTDOWN ══════════ -->
+<section id="panel-countdown" class="panel">
+  <div class="timeline">
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date" style="color:#E24B4A">27 MAG<br>OGGI</div></div>
+      <div class="tl-dot" style="background:#E24B4A"></div>
+      <div class="tl-body"><strong>Riunione operativa.</strong> Assegnazione ruoli, verifica kit, pianificazione setup dispositivi, definizione aule.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">28–30<br>MAG</div></div>
+      <div class="tl-dot" style="background:#EF9F27"></div>
+      <div class="tl-body">Setup e test dispositivi: pairing tablet–Blue-Bot, Chromebook + dongle + Codey Rocky, hub Spike. Risolvere ogni problema tecnico prima del week-end.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">2–6<br>GIU</div></div>
+      <div class="tl-dot" style="background:#EF9F27"></div>
+      <div class="tl-body">Stampa schede operative e 64 diari di bordo. Raccolta materiali di riciclo. Trial run 30 min per kit. Etichettatura robot e tablet con numeri corrispondenti. Drive condiviso pronto.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">9–10<br>GIU</div></div>
+      <div class="tl-dot" style="background:#639922"></div>
+      <div class="tl-body">Setup finale aule: piste a pavimento, angoli delegazione, tabellone in atrio. Promemoria famiglie. <strong>Caricare tutti i robot la sera del 10.</strong></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date" style="color:var(--teal)">11 GIU<br>G1</div></div>
+      <div class="tl-dot" style="background:var(--teal)"></div>
+      <div class="tl-body"><strong>Bandiere e motto.</strong> Formazione delegazioni, creazione bandiera e motto, tinkering libero con i kit, foto ufficiale di delegazione.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">12 GIU<br>G2</div></div>
+      <div class="tl-dot" style="background:var(--teal)"></div>
+      <div class="tl-body"><strong>Mascotte e torcia.</strong> Costruzione mascotte LEGO e torcia olimpica con materiali di riciclo. Olimpia: primo pairing Bluetooth app–robot. Atene: tutorial SPIKE + Codey IR.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">15 GIU<br>G3</div></div>
+      <div class="tl-dot" style="background:#C9882A"></div>
+      <div class="tl-body"><strong>Cerimonia di apertura ufficiale.</strong> Parata delegazioni, accensione braciere LED, giuramento «costruire con cura, programmare con pazienza, gareggiare con rispetto», medaglia Communiter a tutti.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">16–17<br>GIU</div></div>
+      <div class="tl-dot" style="background:var(--blue)"></div>
+      <div class="tl-body"><strong>G4–G5 · Velocità.</strong> Costruzione macchine da gara, misure cm/s, cronometri, ottimizzazione, podio disciplina.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">18–19<br>GIU</div></div>
+      <div class="tl-dot" style="background:#185FA5"></div>
+      <div class="tl-body"><strong>G6–G7 · Ostacoli.</strong> Percorsi, angoli retti, sensori (Atene), logica condizionale if-then. Podio disciplina.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">22–23<br>GIU</div></div>
+      <div class="tl-dot" style="background:var(--violet)"></div>
+      <div class="tl-body"><strong>G8–G9 · Coreografia.</strong> Sequenze, simmetrie, sincronizzazione, esibizione con musica. Podio disciplina.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date">24–25<br>GIU</div></div>
+      <div class="tl-dot" style="background:var(--amber)"></div>
+      <div class="tl-body"><strong>G10–G11 · Spinte e lanci.</strong> Catapulte, gittate, calcolo della media, statistica. Podio disciplina.</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-left"><div class="tl-date" style="color:#C9882A">26 GIU<br>G12 🔥</div></div>
+      <div class="tl-dot" style="background:#C9882A"></div>
+      <div class="tl-body"><strong>Finali ufficiali + Cerimonia di chiusura + Rito della torcia.</strong> Famiglie invitate. Medaglie. Attestati. Video documentazione. Sigillo dei Custodi. La torcia viene posta in vetrina nell'atrio: aspetta settembre.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <strong>Robolimpiadi 2026</strong> · IC III «De Amicis» Lissone ·
+  Scuola Estate STEAM · Progetto curato dall'Animatore Digitale d'Istituto
+</footer>
+
+<script>
+// ── NAV ──
+function switchPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CALENDARIO ──
+const dayData = {
+  g1: {
+    title: 'G1 — giovedì 11 giugno · Bandiere e motto',
+    rows: [
+      { del: 'SPARTA', col: '#E1F5EE', tc: '#085041', text: 'Bandiera in cartoncino A3 decorata con pennarelli/tempere. Motto: discussione guidata, scelta per acclamazione, scrittura su cartellone. Foto ufficiale di delegazione. Tinkering Blue-Bot: esplorazione tasti, prime sequenze sul tappetino a griglia. Tinkering BricQ: apertura kit, riconoscimento pezzi (ruote, ingranaggi, pesi, molle), prime costruzioni libere.' },
+      { del: 'OLIMPIA', col: '#E6F1FB', tc: '#0C447C', text: 'Bandiera con simbolo geometrico (cerchio, triangolo, stella) e tre colori. Motto: brainstorming a coppie, votazione, scrittura in italiano e in latino-greco creativo. Foto ufficiale. Primo accesso app Blue-Bot: tablet accesi e abbinati ai Blue-Bot via Bluetooth (uno-a-uno). Tutorial guidato interfaccia. Confronto con Sparta: stessa sequenza con tasti fisici e con app.' },
+      { del: 'ATENE', col: '#FAEEDA', tc: '#633806', text: 'Bandiera con identità visiva costruita dagli alunni (logo, colori, tipografia). Motto: manifesto collettivo, traduzione in inglese (cross-curricolare). Foto ufficiale. Tutorial SPIKE: primo collegamento hub 2 porte, accensione Light Matrix, motori, Sensore di Colore. Tutorial Codey Rocky: sensore IR e line follower, primissima prova guidata.' }
+    ]
+  },
+  g2: {
+    title: 'G2 — venerdì 12 giugno · Mascotte e torcia',
+    rows: [
+      { del: 'SPARTA', col: '#E1F5EE', tc: '#085041', text: 'Mascotte BricQ: costruzione libera di una creatura olimpica con nome assegnato dagli alunni. Torcia olimpica: rotolo di carta da cucina rivestito di alluminio + carta velina rossa/gialla. Blue-Bot porta-torcia: fissaggio con elastici, prova del percorso d\'ingresso del giorno dopo.' },
+      { del: 'OLIMPIA', col: '#E6F1FB', tc: '#0C447C', text: 'Mascotte BricQ articolata: ingranaggi e perni mobili per dare movimento (testa, braccia). Torcia: tubo cartone + velina + decorazioni a tema delegazione. Blue-Bot porta-torcia programmato da app: sequenza dell\'ingresso (8 caselle + rotazione 90°) scritta sul tablet e inviata via Bluetooth.' },
+      { del: 'ATENE', col: '#FAEEDA', tc: '#633806', text: 'Mascotte SPIKE motorizzata: build con due motori, sequenza di benvenuto programmata. Light Matrix: animazione del nome della delegazione. Torcia con Codey Rocky: animazione pixel rossi/gialli che simula la fiamma + suoni di squilli all\'accensione. Prove tecniche ingresso ufficiale.' }
+    ]
+  },
+  g3: {
+    title: 'G3 — lunedì 15 giugno · Cerimonia di apertura ufficiale',
+    rows: [
+      { del: 'TUTTE', col: '#C9882A', tc: '#fff', text: '8:20–9:00 Ritrovo, vestizione con coccarde nei colori delle delegazioni, prove generali. 9:00–9:30 Parata d\'ingresso: ogni delegazione con bandiera, mascotte e Blue-Bot/Codey porta-torcia. 9:30–9:45 Accensione simbolica del braciere (LED Codey Rocky), saluto DS o referente di progetto. 9:45–10:15 Giuramento: «prometto di costruire con cura, programmare con pazienza, gareggiare con rispetto». Presentazione bandiera, motto e mascotte di ogni delegazione. 10:15–10:30 Foto di gruppo, rientro nelle aule per merenda. 10:45–12:45 Workshop familiarizzazione con il kit per preparare Velocità. Podio simbolico: medaglia Communiter a tutti. ⚠️ Prima di G3: (a) Olimpia — tablet accesi, BT attivo, app Blue-Bot installata, pairing verificato con almeno un robot di test. (b) Atene — dongle USB-A inseriti, mBlock su Chromebook testa Codey Rocky wireless, SPIKE App funzionante. (c) Caricare le batterie di tutti i robot la sera prima.' }
+    ]
+  },
+  g4: {
+    title: 'G4 — martedì 16 giugno · Velocità — sessione 1',
+    rows: [
+      { del: 'SPARTA', col: '#E6F1FB', tc: '#0C447C', text: 'BricQ Pit Stop (adattato da Train to Win): auto con molla e freno rimovibile. Sfida: spingere l\'auto, misurare cm percorsi, 3 prove, risultato migliore. Blue-Bot su pista a griglia: traguardo a 4 caselle (60 cm) e 6 caselle (90 cm). Programmare sequenza esatta e cronometrare.' },
+      { del: 'OLIMPIA', col: '#E6F1FB', tc: '#0C447C', text: 'BricQ Track and Field (Winning with Science L.1): corridore-ostacolista, forze di spinta. BricQ Pit Stop L.2: auto a molla con ruote diverse (lisce vs scanalate). Blue-Bot da app: pista lineare 8–10 caselle (120–150 cm), sequenza scritta su tablet, inviata via BT. Calcolo: ogni casella = 15 cm; spazio ÷ tempo = velocità cm/s.' },
+      { del: 'ATENE', col: '#FAEEDA', tc: '#633806', text: 'SPIKE Essential Daniel\'s Driving: auto motorizzata. Programmazione: tre potenze (30%, 60%, 90%); un test di 1 metro per potenza, cronometrato. Tabella potenza → tempo → velocità. Codey Rocky Line Follower Race: pista con nastro isolante nero su cartoncino bianco.' }
+    ]
+  },
+  g5: {
+    title: 'G5 — mercoledì 17 giugno · Velocità — sessione 2',
+    rows: [
+      { del: 'SPARTA', col: '#E6F1FB', tc: '#0C447C', text: 'Gara cronometrata ufficiale: podio chi arriva al traguardo nel minor tempo. Calcolo intuitivo della velocità: «più caselle in meno tempo = più veloce».' },
+      { del: 'OLIMPIA', col: '#E6F1FB', tc: '#0C447C', text: 'Ottimizzazione della sequenza salvata sull\'app. Tabella finale delle velocità della delegazione. Scheda di gara: colonna «sequenza digitale corretta sì/no». Podio disciplina Velocità.' },
+      { del: 'ATENE', col: '#FAEEDA', tc: '#633806', text: 'Sfida di ottimizzazione: trovare la combinazione (potenza + tipo di ruote + peso aggiuntivo) che massimizza la velocità su 1 metro. Podio disciplina Velocità.' }
+    ]
+  },
+  g6: {
+    title: 'G6 — giovedì 18 giugno · Ostacoli — sessione 1',
+    rows: [
+      { del: 'SPARTA', col: '#B5D4F4', tc: '#042C53', text: 'BricQ Dog Obstacle Course (Train to Win L.1): percorso con rampe e paletti. Blue-Bot percorso a ostacoli: tappetino a griglia con birilli (bottigliette) nelle caselle vietate. Raggiungere il traguardo senza passare sugli ostacoli.' },
+      { del: 'OLIMPIA', col: '#B5D4F4', tc: '#042C53', text: 'BricQ slalom complesso: percorso con curve, salite (rampa di cartone) e ostacoli LEGO. Mappa del percorso Blue-Bot: disegno della griglia su quadretti. Programmazione da app, debugging visivo: se Blue-Bot sbaglia, si confronta la sequenza salvata con il movimento osservato.' },
+      { del: 'ATENE', col: '#B5D4F4', tc: '#042C53', text: 'Codey Rocky Obstacle Avoidance: sensore IR, blocco condizionale «se vedi ostacolo, gira». SPIKE Cave Car: sensore di colore — rosso → fermati; verde → vai; blu → gira. Sfida: completare il percorso reattivo in autonomia. Logica if-then-else.' }
+    ]
+  },
+  g7: {
+    title: 'G7 — venerdì 19 giugno · Ostacoli — sessione 2',
+    rows: [
+      { del: 'SPARTA', col: '#B5D4F4', tc: '#042C53', text: 'Gara percorso completo. Podio: minor numero di mosse.' },
+      { del: 'OLIMPIA', col: '#B5D4F4', tc: '#042C53', text: 'Sfida di ottimizzazione: trovare il percorso più breve. L\'app permette di salvare e confrontare più tentativi. Concetto matematico: angolo retto come «giro di 90°», somma delle rotazioni totali.' },
+      { del: 'ATENE', col: '#B5D4F4', tc: '#042C53', text: 'Gara percorso completo reattivo. Podio disciplina Ostacoli.' }
+    ]
+  },
+  g8: {
+    title: 'G8 — lunedì 22 giugno · Coreografia — sessione 1',
+    rows: [
+      { del: 'SPARTA', col: '#EEEDFE', tc: '#3C3489', text: 'BricQ Get Up and Dance (Train to Win L.2): danzatori meccanici con ingranaggi. Sperimentazione: ingranaggio piccolo-grande vs grande-piccolo e cambio velocità di rotazione. Blue-Bot coreografia: 6–8 mosse su tappetino con musica di sottofondo.' },
+      { del: 'OLIMPIA', col: '#EEEDFE', tc: '#3C3489', text: 'BricQ ballerini con velocità diverse: due danzatori, ingranaggi diversi — chi gira più velocemente? Coppia di Blue-Bot da due tablet abbinati a robot diversi: visualizzazione di entrambe le sequenze sull\'app, verifica simmetria prima dell\'esecuzione.' },
+      { del: 'ATENE', col: '#EEEDFE', tc: '#3C3489', text: 'SPIKE Twirling Teacups / Carousel: giostra rotante con minifigure. Programmazione motore in continuo, controllo direzione e velocità. Preparazione spettacolo audio-visivo.' }
+    ]
+  },
+  g9: {
+    title: 'G9 — martedì 23 giugno · Coreografia — sessione 2',
+    rows: [
+      { del: 'SPARTA', col: '#EEEDFE', tc: '#3C3489', text: 'Esibizione coreografica: mini-coreografia Blue-Bot che inizia e finisce nella stessa casella. Presentazione alla classe con musica di sottofondo. Podio.' },
+      { del: 'OLIMPIA', col: '#EEEDFE', tc: '#3C3489', text: 'Esibizione coreografica: sequenze salvate e riprodotte in sincrono con la musica (il tablet come «copione digitale»). Concetto matematico: simmetria assiale, rotazione a 90° e 180°. Podio disciplina Coreografia.' },
+      { del: 'ATENE', col: '#EEEDFE', tc: '#3C3489', text: 'SPIKE Break Dance + Codey Rocky Light Show: spettacolo audio-visivo 60 secondi con due Codey Rocky che si rispondono tramite sensore di suono. Podio disciplina Coreografia.' }
+    ]
+  },
+  g10: {
+    title: 'G10 — mercoledì 24 giugno · Spinte e lanci — sessione 1',
+    rows: [
+      { del: 'SPARTA', col: '#FAEEDA', tc: '#633806', text: 'BricQ Hockey Practice (Train to Win L.3): giocatore con braccio articolato + portiere. Sfida: 5 rigori a coppia. BricQ catapulta semplice: leva e molla, lancio pallina di carta. 3 prove, misura gittata in cm.' },
+      { del: 'OLIMPIA', col: '#FAEEDA', tc: '#633806', text: 'BricQ Basketball (Winning with Science L.3): meccanismo tiro a tre punti. Blue-Bot trasportatore da app: porta la pallina fino alla linea di lancio percorrendo sequenza esatta. BricQ Spring Launcher: catapulta tarata, prove ripetute con tensioni diverse della molla.' },
+      { del: 'ATENE', col: '#FAEEDA', tc: '#633806', text: 'SPIKE Winning Goal: calciatore motorizzato con porta mobile, programmazione portiere. Braccio meccanico lanciatore: motore + leva, programmazione 3 livelli di forza. Sistema integrato SPIKE + Codey Rocky: SPIKE lancia, Codey misura la distanza con sensore IR.' }
+    ]
+  },
+  g11: {
+    title: 'G11 — giovedì 25 giugno · Spinte e lanci — sessione 2',
+    rows: [
+      { del: 'SPARTA', col: '#FAEEDA', tc: '#633806', text: 'Prove ripetute, misura gittata. Podio: lancio più lungo.' },
+      { del: 'OLIMPIA', col: '#FAEEDA', tc: '#633806', text: 'Statistica: tabella delle gittate, calcolo della media, confronto tra coppie. Podio disciplina Spinte e lanci.' },
+      { del: 'ATENE', col: '#FAEEDA', tc: '#633806', text: 'Bersaglio multilivello (cerchi concentrici di cartone), statistica dei punteggi. Podio disciplina Spinte e lanci.' }
+    ]
+  },
+  g12: {
+    title: 'G12 — venerdì 26 giugno · FINALI + Cerimonia di chiusura + Rito della torcia 🔥',
+    rows: [
+      { del: 'MATTINA', col: '#1a1612', tc: '#F5D78E', text: '8:20–9:00 Ritrovo e sfilata d\'ingresso delle delegazioni con bandiere, mascotte e atleti. 9:00–9:45 Finale di Velocità: pista comune, gare separate per fascia d\'età. 9:45–10:30 Finale di Ostacoli: percorso comune. 10:30–10:45 Pausa merenda. 10:45–11:30 Finale di Coreografia e Spinte e Lanci (due podi simultanei in spazi diversi).' },
+      { del: 'CERIMONIA', col: '#1a1612', tc: '#F5D78E', text: '11:30 Apertura ufficiale alle famiglie e alla DS. 11:45 Parata finale con bandiere e mascotte, esibizioni libere. 12:15 Premiazione: medaglie oro/argento/bronzo per disciplina + medaglia Communiter a tutti. 12:30 Consegna attestati a firma del DS, proiezione video di documentazione dell\'edizione.' },
+      { del: 'TORCIA', col: '#C9882A', tc: '#fff', text: '12:45 Rito di passaggio della torcia. Le tre delegazioni in semicerchio. Dichiarazione di continuità: «Le Robolimpiadi non finiscono oggi. A settembre una nuova delegazione raccoglierà la torcia.» Un alunno per delegazione (scelto per fair play) appone il proprio sigillo sul cartiglio dei Custodi. La torcia (Codey Rocky con fiamma LED animata), il tabellone e le bandiere vengono posti in vetrina nell\'atrio. La torcia aspetta settembre.' }
+    ]
+  }
+};
+
+function showDay(id) {
+  const box = document.getElementById('day-detail');
+  const d = dayData[id];
+  if (!d) return;
+  let html = `<div class="day-detail-title">${d.title}</div>`;
+  d.rows.forEach(r => {
+    html += `<div class="del-row">
+      <span class="del-badge" style="background:${r.col};color:${r.tc}">${r.del}</span>
+      <span>${r.text}</span>
+    </div>`;
+  });
+  box.innerHTML = html;
+  box.classList.add('open');
+  setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+
+// ── CHECKLIST ──
+function tog(row) {
+  const cb = row.querySelector('input');
+  cb.checked = !cb.checked;
+  row.classList.toggle('done', cb.checked);
+  updateCk();
+}
+function updateCk() {
+  const all = document.querySelectorAll('#panel-checklist input[type=checkbox]');
+  const done = [...all].filter(c => c.checked).length;
+  document.getElementById('ck-label').textContent = done + ' / ' + all.length;
+  document.getElementById('ck-fill').style.width = (done / all.length * 100) + '%';
+}
+</script>
+</body>
+</html>
